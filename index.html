@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fluxe — Proposal Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0E0E10;
+    --bg-card: #18181B;
+    --bg-card-hover: #1F1F23;
+    --bg-elevated: #27272A;
+    --border: #2E2E33;
+    --border-subtle: #232328;
+    --text: #FAFAF9;
+    --text-secondary: #A1A1AA;
+    --text-muted: #6B6B76;
+    --accent: #E8614D;
+    --accent-dim: rgba(232, 97, 77, 0.15);
+    --accent-glow: rgba(232, 97, 77, 0.25);
+    --green: #34D399;
+    --green-dim: rgba(52, 211, 153, 0.15);
+    --yellow: #FBBF24;
+    --yellow-dim: rgba(251, 191, 36, 0.15);
+    --blue: #60A5FA;
+    --blue-dim: rgba(96, 165, 250, 0.15);
+    --purple: #A78BFA;
+    --purple-dim: rgba(167, 139, 250, 0.15);
+    --red: #F87171;
+    --red-dim: rgba(248, 113, 113, 0.15);
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── Layout ─── */
+  .app { max-width: 1280px; margin: 0 auto; padding: 24px 32px; }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 0 32px;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 32px;
+  }
+
+  .header-left { display: flex; align-items: baseline; gap: 16px; }
+
+  .logo {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .logo-divider {
+    width: 1px;
+    height: 16px;
+    background: var(--border);
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0 4px;
+  }
+
+  .header-title {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .header-actions { display: flex; gap: 8px; }
+
+  .config-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    display: none;
+  }
+
+  .config-section.visible { display: block; }
+
+  .config-section h3 {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .config-row {
+    display: flex;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .config-field { flex: 1; }
+
+  .config-field label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .config-field input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .config-field input:focus { border-color: var(--accent); }
+
+  /* ─── KPI Cards ─── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    padding: 20px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .kpi-card:hover {
+    border-color: var(--border);
+    background: var(--bg-card-hover);
+  }
+
+  .kpi-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .kpi-value {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .kpi-accent { color: var(--accent); }
+
+  /* ─── Status Pills ─── */
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+
+  .status-pill::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .status-sent { background: var(--blue-dim); color: var(--blue); }
+  .status-sent::before { background: var(--blue); }
+  .status-viewed { background: var(--yellow-dim); color: var(--yellow); }
+  .status-viewed::before { background: var(--yellow); }
+  .status-accepted { background: var(--green-dim); color: var(--green); }
+  .status-accepted::before { background: var(--green); animation: pulse 2s infinite; }
+  .status-rejected { background: var(--red-dim); color: var(--red); }
+  .status-rejected::before { background: var(--red); }
+  .status-draft { background: var(--purple-dim); color: var(--purple); }
+  .status-draft::before { background: var(--purple); }
+  .status-expired { background: rgba(107,107,118,0.15); color: var(--text-muted); }
+  .status-expired::before { background: var(--text-muted); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ─── Content Grid ─── */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 20px;
+  }
+
+  /* ─── Table ─── */
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .panel-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+  }
+
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 400;
+    border-bottom: 1px solid var(--border-subtle);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 14px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .client-name {
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .client-service {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .engagement-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 4px;
+    background: var(--bg);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.6s ease;
+  }
+
+  .bar-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    min-width: 32px;
+    text-align: right;
+  }
+
+  .views-count {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .time-ago {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  /* ─── Activity Feed ─── */
+  .activity-feed { padding: 0; }
+
+  .activity-item {
+    display: flex;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border-subtle);
+    transition: background 0.15s;
+  }
+
+  .activity-item:last-child { border-bottom: none; }
+  .activity-item:hover { background: rgba(255,255,255,0.02); }
+
+  .activity-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .activity-icon.view { background: var(--blue-dim); }
+  .activity-icon.scroll { background: var(--purple-dim); }
+  .activity-icon.click { background: var(--green-dim); }
+  .activity-icon.time { background: var(--yellow-dim); }
+
+  .activity-content { flex: 1; min-width: 0; }
+
+  .activity-text {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+
+  .activity-text strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .activity-time {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* ─── Buttons ─── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn:hover {
+    border-color: var(--text-muted);
+    color: var(--text);
+    background: var(--bg-elevated);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: #d4553f;
+    border-color: #d4553f;
+  }
+
+  .btn-sm { padding: 5px 10px; font-size: 11px; }
+
+  /* ─── Empty State ─── */
+  .empty-state {
+    text-align: center;
+    padding: 64px 32px;
+    color: var(--text-muted);
+  }
+
+  .empty-state svg {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 16px;
+    opacity: 0.3;
+  }
+
+  .empty-state h3 {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+  }
+
+  .empty-state p { font-size: 13px; }
+
+  /* ─── Detail Modal ─── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.visible { display: flex; }
+
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 90%;
+    max-width: 720px;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 32px;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .modal h2 {
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 20px;
+    padding: 4px;
+  }
+
+  .modal-close:hover { color: var(--text); }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .detail-stat {
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+  }
+
+  .detail-stat-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .detail-stat-value {
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  .section-heatmap { margin-top: 24px; }
+
+  .section-heatmap h4 {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .heatmap-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .heatmap-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    width: 120px;
+    flex-shrink: 0;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .heatmap-bar {
+    flex: 1;
+    height: 24px;
+    background: var(--bg);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .heatmap-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+    border-radius: 4px;
+    transition: width 0.8s ease;
+  }
+
+  .heatmap-value {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    width: 40px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* ─── Loading ─── */
+  .loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    gap: 8px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  .spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 1024px) {
+    .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    .content-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    .app { padding: 16px; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .header { flex-direction: column; gap: 12px; align-items: flex-start; }
+    .detail-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ─── Animations ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .animate-in {
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .kpi-card:nth-child(1) { animation-delay: 0.05s; }
+  .kpi-card:nth-child(2) { animation-delay: 0.1s; }
+  .kpi-card:nth-child(3) { animation-delay: 0.15s; }
+  .kpi-card:nth-child(4) { animation-delay: 0.2s; }
+  .kpi-card:nth-child(5) { animation-delay: 0.25s; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <span class="logo">Fluxe</span>
+      <span class="logo-divider"></span>
+      <span class="header-title">Proposal Tracker</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn" onclick="toggleConfig()" id="configBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6m-7-3.5 5.2-3m1.6-1 5.2-3M5 6.5l5.2 3m1.6 1 5.2 3"/></svg>
+        Config
+      </button>
+      <button class="btn btn-primary" onclick="refreshData()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-6.22-8.56"/><polyline points="21 3 21 9 15 9"/></svg>
+        Refresh
+      </button>
+    </div>
+  </header>
+
+  <!-- Config Panel -->
+  <div class="config-section" id="configPanel">
+    <h3>API Configuration</h3>
+    <div class="config-row">
+      <div class="config-field">
+        <label>Worker URL</label>
+        <input type="url" id="workerUrl" placeholder="https://fluxe-analytics.your-subdomain.workers.dev" />
+      </div>
+      <div class="config-field" style="max-width: 280px;">
+        <label>Dashboard Token</label>
+        <input type="password" id="dashToken" placeholder="your-secret-token" />
+      </div>
+      <button class="btn btn-primary" onclick="saveConfig()">Save & Connect</button>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid" id="kpiGrid">
+    <div class="kpi-card animate-in">
+      <div class="kpi-label">Total Proposals</div>
+      <div class="kpi-value" id="kpiTotal">—</div>
+      <div class="kpi-sub">all time</div>
+    </div>
+    <div class="kpi-card animate-in">
+      <div class="kpi-label">Viewed</div>
+      <div class="kpi-value" id="kpiViewed" style="color: var(--yellow)">—</div>
+      <div class="kpi-sub" id="kpiViewedSub">awaiting response</div>
+    </div>
+    <div class="kpi-card animate-in">
+      <div class="kpi-label">Accepted</div>
+      <div class="kpi-value" id="kpiAccepted" style="color: var(--green)">—</div>
+      <div class="kpi-sub" id="kpiAcceptedSub">conversion rate</div>
+    </div>
+    <div class="kpi-card animate-in">
+      <div class="kpi-label">Avg. Time on Page</div>
+      <div class="kpi-value kpi-accent" id="kpiAvgTime">—</div>
+      <div class="kpi-sub">seconds</div>
+    </div>
+    <div class="kpi-card animate-in">
+      <div class="kpi-label">Pipeline Value</div>
+      <div class="kpi-value" id="kpiPipeline" style="color: var(--blue)">—</div>
+      <div class="kpi-sub" id="kpiPipelineSub">pending proposals</div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="content-grid">
+    <!-- Proposals Table -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Proposals</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm" onclick="filterProposals('all')" data-filter="all">All</button>
+          <button class="btn btn-sm" onclick="filterProposals('sent')" data-filter="sent">Sent</button>
+          <button class="btn btn-sm" onclick="filterProposals('viewed')" data-filter="viewed">Viewed</button>
+          <button class="btn btn-sm" onclick="filterProposals('accepted')" data-filter="accepted">Accepted</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="proposalTableWrap">
+        <div class="loading"><div class="spinner"></div> Connecting...</div>
+      </div>
+    </div>
+
+    <!-- Activity Feed -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Live Activity</span>
+      </div>
+      <div class="activity-feed" id="activityFeed">
+        <div class="loading"><div class="spinner"></div> Loading...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">—</h2>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ─── State ───
+  let API_URL = localStorage.getItem('fluxe_worker_url') || '';
+  let TOKEN = localStorage.getItem('fluxe_dash_token') || '';
+  let proposals = [];
+  let summary = {};
+  let currentFilter = 'all';
+
+  // ─── Init ───
+  function init() {
+    const urlInput = document.getElementById('workerUrl');
+    const tokenInput = document.getElementById('dashToken');
+    urlInput.value = API_URL;
+    tokenInput.value = TOKEN;
+
+    if (!API_URL || !TOKEN) {
+      document.getElementById('configPanel').classList.add('visible');
+      showDemoData();
+    } else {
+      refreshData();
+    }
+  }
+
+  // ─── Config ───
+  window.toggleConfig = function() {
+    document.getElementById('configPanel').classList.toggle('visible');
+  };
+
+  window.saveConfig = function() {
+    API_URL = document.getElementById('workerUrl').value.replace(/\/$/, '');
+    TOKEN = document.getElementById('dashToken').value;
+    localStorage.setItem('fluxe_worker_url', API_URL);
+    localStorage.setItem('fluxe_dash_token', TOKEN);
+    document.getElementById('configPanel').classList.remove('visible');
+    refreshData();
+  };
+
+  // ─── API ───
+  async function apiGet(path) {
+    const res = await fetch(API_URL + path, {
+      headers: { 'Authorization': 'Bearer ' + TOKEN }
+    });
+    if (!res.ok) throw new Error('API Error: ' + res.status);
+    return res.json();
+  }
+
+  // ─── Refresh ───
+  window.refreshData = async function() {
+    if (!API_URL || !TOKEN) {
+      document.getElementById('configPanel').classList.add('visible');
+      return;
+    }
+
+    try {
+      const [proposalData, summaryData] = await Promise.all([
+        apiGet('/api/dashboard/proposals'),
+        apiGet('/api/dashboard/summary'),
+      ]);
+
+      proposals = proposalData.proposals || [];
+      summary = summaryData;
+      renderKPIs();
+      renderTable();
+      renderActivity();
+    } catch (err) {
+      console.error('Refresh error:', err);
+      showDemoData();
+    }
+  };
+
+  // ─── Demo Data ───
+  function showDemoData() {
+    proposals = [
+      { id: 'ana-costa-2026-03', client_name: 'Ana Costa', service: 'Pacote Proprietários', status: 'viewed', value: 990, view_count: 7, created_at: '2026-03-18T10:30:00', total_views: 7, unique_views: 3, last_event_at: '2026-03-20T09:15:00' },
+      { id: 'miguel-santos-2026-03', client_name: 'Miguel Santos', service: 'Media Kit Premium', status: 'sent', value: 1490, view_count: 0, created_at: '2026-03-19T14:00:00', total_views: 0, unique_views: 0, last_event_at: null },
+      { id: 'carla-mendes-2026-03', client_name: 'Carla Mendes', service: 'Pacote Proprietários', status: 'accepted', value: 990, view_count: 12, created_at: '2026-03-12T09:00:00', total_views: 12, unique_views: 4, last_event_at: '2026-03-15T16:40:00' },
+      { id: 'ricardo-alves-2026-02', client_name: 'Ricardo Alves', service: 'Lead Gen + Media', status: 'rejected', value: 2200, view_count: 3, created_at: '2026-02-28T11:00:00', total_views: 3, unique_views: 1, last_event_at: '2026-03-02T08:30:00' },
+      { id: 'joana-ferreira-2026-03', client_name: 'Joana Ferreira', service: 'Pacote Proprietários', status: 'viewed', value: 990, view_count: 5, created_at: '2026-03-17T16:20:00', total_views: 5, unique_views: 2, last_event_at: '2026-03-19T21:05:00' },
+      { id: 'pedro-lima-2026-03', client_name: 'Pedro Lima', service: 'Media Kit Premium', status: 'draft', value: 1490, view_count: 0, created_at: '2026-03-20T08:00:00', total_views: 0, unique_views: 0, last_event_at: null },
+    ];
+
+    summary = {
+      total_proposals: 6,
+      status_breakdown: { results: [
+        { status: 'sent', count: 1 },
+        { status: 'viewed', count: 2 },
+        { status: 'accepted', count: 1 },
+        { status: 'rejected', count: 1 },
+        { status: 'draft', count: 1 },
+      ]},
+      recent_activity: { results: [
+        { proposal_id: 'ana-costa-2026-03', client_name: 'Ana Costa', type: 'page_view', device: 'mobile', country: 'PT', created_at: '2026-03-20T09:15:00' },
+        { proposal_id: 'joana-ferreira-2026-03', client_name: 'Joana Ferreira', type: 'cta_click', device: 'desktop', country: 'PT', created_at: '2026-03-19T21:05:00' },
+        { proposal_id: 'joana-ferreira-2026-03', client_name: 'Joana Ferreira', type: 'scroll_depth', device: 'desktop', country: 'PT', created_at: '2026-03-19T21:02:00' },
+        { proposal_id: 'ana-costa-2026-03', client_name: 'Ana Costa', type: 'time_on_page', device: 'mobile', country: 'PT', created_at: '2026-03-19T18:44:00' },
+        { proposal_id: 'ana-costa-2026-03', client_name: 'Ana Costa', type: 'page_view', device: 'desktop', country: 'PT', created_at: '2026-03-19T14:20:00' },
+        { proposal_id: 'carla-mendes-2026-03', client_name: 'Carla Mendes', type: 'cta_click', device: 'mobile', country: 'PT', created_at: '2026-03-15T16:40:00' },
+      ]},
+      engagement_stats: { results: [
+        { proposal_id: 'ana-costa-2026-03', views: 7, scroll_events: 14, cta_clicks: 2, max_time_seconds: 245 },
+        { proposal_id: 'joana-ferreira-2026-03', views: 5, scroll_events: 8, cta_clicks: 1, max_time_seconds: 180 },
+        { proposal_id: 'carla-mendes-2026-03', views: 12, scroll_events: 22, cta_clicks: 5, max_time_seconds: 340 },
+        { proposal_id: 'ricardo-alves-2026-02', views: 3, scroll_events: 4, cta_clicks: 0, max_time_seconds: 45 },
+      ]}
+    };
+
+    renderKPIs();
+    renderTable();
+    renderActivity();
+  }
+
+  // ─── Render KPIs ───
+  function renderKPIs() {
+    const total = proposals.length;
+    const statusCounts = {};
+    proposals.forEach(p => {
+      statusCounts[p.status] = (statusCounts[p.status] || 0) + 1;
+    });
+
+    const accepted = statusCounts['accepted'] || 0;
+    const viewed = statusCounts['viewed'] || 0;
+    const closed = accepted + (statusCounts['rejected'] || 0);
+    const convRate = closed > 0 ? Math.round(accepted / closed * 100) : 0;
+
+    const engStats = summary.engagement_stats?.results || [];
+    const times = engStats.map(e => e.max_time_seconds).filter(Boolean);
+    const avgTime = times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : 0;
+
+    const pending = proposals.filter(p => ['sent', 'viewed'].includes(p.status));
+    const pipelineValue = pending.reduce((sum, p) => sum + (p.value || 0), 0);
+
+    document.getElementById('kpiTotal').textContent = total;
+    document.getElementById('kpiViewed').textContent = viewed;
+    document.getElementById('kpiViewedSub').textContent = 'awaiting response';
+    document.getElementById('kpiAccepted').textContent = accepted;
+    document.getElementById('kpiAcceptedSub').textContent = convRate + '% conversion';
+    document.getElementById('kpiAvgTime').textContent = formatTime(avgTime);
+    document.getElementById('kpiPipeline').textContent = formatCurrency(pipelineValue);
+    document.getElementById('kpiPipelineSub').textContent = pending.length + ' pending';
+  }
+
+  // ─── Render Table ───
+  window.filterProposals = function(filter) {
+    currentFilter = filter;
+    document.querySelectorAll('[data-filter]').forEach(btn => {
+      btn.style.borderColor = btn.getAttribute('data-filter') === filter ? 'var(--accent)' : '';
+      btn.style.color = btn.getAttribute('data-filter') === filter ? 'var(--accent)' : '';
+    });
+    renderTable();
+  };
+
+  function renderTable() {
+    const filtered = currentFilter === 'all' 
+      ? proposals 
+      : proposals.filter(p => p.status === currentFilter);
+
+    if (filtered.length === 0) {
+      document.getElementById('proposalTableWrap').innerHTML = `
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6m-6 4h4"/></svg>
+          <h3>No proposals yet</h3>
+          <p>Register proposals via the API to start tracking.</p>
+        </div>`;
+      return;
+    }
+
+    const engMap = {};
+    (summary.engagement_stats?.results || []).forEach(e => {
+      engMap[e.proposal_id] = e;
+    });
+
+    const maxViews = Math.max(...filtered.map(p => p.total_views || 0), 1);
+
+    let html = `<table>
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Status</th>
+          <th>Views</th>
+          <th>Engagement</th>
+          <th>Last Activity</th>
+          <th></th>
+        </tr>
+      </thead><tbody>`;
+
+    filtered.forEach(p => {
+      const eng = engMap[p.id] || {};
+      const engScore = computeEngagement(eng);
+
+      html += `<tr onclick="openDetail('${p.id}')" style="cursor:pointer">
+        <td>
+          <div class="client-name">${esc(p.client_name)}</div>
+          <div class="client-service">${esc(p.service || '—')}</div>
+        </td>
+        <td><span class="status-pill status-${p.status}">${p.status}</span></td>
+        <td>
+          <span class="views-count">${p.total_views || 0}</span>
+          <span style="color:var(--text-muted);font-size:11px;margin-left:4px">(${p.unique_views || 0} unique)</span>
+        </td>
+        <td>
+          <div class="engagement-bar">
+            <div class="bar-track"><div class="bar-fill" style="width:${engScore}%"></div></div>
+            <span class="bar-label">${engScore}%</span>
+          </div>
+        </td>
+        <td><span class="time-ago">${timeAgo(p.last_event_at)}</span></td>
+        <td>${p.value ? '<span style="font-family:var(--mono);font-size:12px;color:var(--text-muted)">' + formatCurrency(p.value) + '</span>' : ''}</td>
+      </tr>`;
+    });
+
+    html += '</tbody></table>';
+    document.getElementById('proposalTableWrap').innerHTML = html;
+  }
+
+  // ─── Render Activity ───
+  function renderActivity() {
+    const feed = document.getElementById('activityFeed');
+    const items = summary.recent_activity?.results || [];
+
+    if (items.length === 0) {
+      feed.innerHTML = '<div class="empty-state" style="padding:32px"><p>No activity yet</p></div>';
+      return;
+    }
+
+    const iconMap = {
+      page_view: { icon: '👁', cls: 'view', text: 'opened the proposal' },
+      scroll_depth: { icon: '↓', cls: 'scroll', text: 'scrolled through sections' },
+      scroll_milestone: { icon: '↓', cls: 'scroll', text: 'reached a scroll milestone' },
+      cta_click: { icon: '◎', cls: 'click', text: 'clicked a CTA' },
+      time_on_page: { icon: '◷', cls: 'time', text: 'spent time reading' },
+      section_time: { icon: '◷', cls: 'time', text: 'read a section' },
+      email_open: { icon: '✉', cls: 'view', text: 'opened the email' },
+    };
+
+    feed.innerHTML = items.map(item => {
+      const info = iconMap[item.type] || { icon: '•', cls: 'view', text: item.type };
+      const device = item.device === 'mobile' ? ' via mobile' : '';
+      return `<div class="activity-item">
+        <div class="activity-icon ${info.cls}">${info.icon}</div>
+        <div class="activity-content">
+          <div class="activity-text"><strong>${esc(item.client_name || item.proposal_id)}</strong> ${info.text}${device}</div>
+          <div class="activity-time">${timeAgo(item.created_at)}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // ─── Detail Modal ───
+  window.openDetail = async function(proposalId) {
+    const modal = document.getElementById('detailModal');
+    const proposal = proposals.find(p => p.id === proposalId);
+    if (!proposal) return;
+
+    document.getElementById('modalTitle').textContent = proposal.client_name;
+
+    const engMap = {};
+    (summary.engagement_stats?.results || []).forEach(e => { engMap[e.proposal_id] = e; });
+    const eng = engMap[proposalId] || {};
+
+    let content = `
+      <div class="detail-grid">
+        <div class="detail-stat">
+          <div class="detail-stat-label">Total Views</div>
+          <div class="detail-stat-value">${proposal.total_views || 0}</div>
+        </div>
+        <div class="detail-stat">
+          <div class="detail-stat-label">Max Time</div>
+          <div class="detail-stat-value">${formatTime(eng.max_time_seconds || 0)}</div>
+        </div>
+        <div class="detail-stat">
+          <div class="detail-stat-label">CTA Clicks</div>
+          <div class="detail-stat-value" style="color:var(--green)">${eng.cta_clicks || 0}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px">
+        <div class="detail-stat">
+          <div class="detail-stat-label">Service</div>
+          <div style="font-size:14px;margin-top:4px">${esc(proposal.service || '—')}</div>
+        </div>
+        <div class="detail-stat">
+          <div class="detail-stat-label">Value</div>
+          <div style="font-size:14px;margin-top:4px">${proposal.value ? formatCurrency(proposal.value) : '—'}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <span class="status-pill status-${proposal.status}" style="font-size:12px">${proposal.status}</span>
+        <span style="font-size:12px;color:var(--text-muted);padding-top:5px">Created ${formatDate(proposal.created_at)}</span>
+      </div>`;
+
+    // Try to load section engagement from API
+    if (API_URL && TOKEN) {
+      try {
+        const detail = await apiGet('/api/dashboard/proposal-detail?proposal_id=' + proposalId);
+        if (detail.section_engagement?.length > 0) {
+          const maxTime = Math.max(...detail.section_engagement.map(s => s.avg_time || 0), 1);
+          content += `<div class="section-heatmap"><h4>Section Engagement</h4>`;
+          detail.section_engagement.forEach(s => {
+            const pct = Math.round((s.avg_time || 0) / maxTime * 100);
+            content += `<div class="heatmap-row">
+              <span class="heatmap-label">${esc(s.section)}</span>
+              <div class="heatmap-bar"><div class="heatmap-fill" style="width:${pct}%"></div></div>
+              <span class="heatmap-value">${Math.round(s.avg_time || 0)}s</span>
+            </div>`;
+          });
+          content += '</div>';
+        }
+      } catch (e) {
+        // Show demo heatmap
+        content += renderDemoHeatmap();
+      }
+    } else {
+      content += renderDemoHeatmap();
+    }
+
+    document.getElementById('modalContent').innerHTML = content;
+    modal.classList.add('visible');
+  };
+
+  function renderDemoHeatmap() {
+    const sections = [
+      { section: 'Opening', avg_time: 12 },
+      { section: 'Mirror', avg_time: 28 },
+      { section: 'Diagnosis', avg_time: 45 },
+      { section: 'Vision', avg_time: 32 },
+      { section: 'Bridge', avg_time: 55 },
+      { section: 'Social Proof', avg_time: 38 },
+      { section: 'Investment', avg_time: 68 },
+      { section: 'Next Step', avg_time: 15 },
+    ];
+    const maxTime = Math.max(...sections.map(s => s.avg_time));
+    let html = '<div class="section-heatmap"><h4>Section Engagement (demo)</h4>';
+    sections.forEach(s => {
+      const pct = Math.round(s.avg_time / maxTime * 100);
+      html += `<div class="heatmap-row">
+        <span class="heatmap-label">${s.section}</span>
+        <div class="heatmap-bar"><div class="heatmap-fill" style="width:${pct}%"></div></div>
+        <span class="heatmap-value">${s.avg_time}s</span>
+      </div>`;
+    });
+    return html + '</div>';
+  }
+
+  window.closeModal = function() {
+    document.getElementById('detailModal').classList.remove('visible');
+  };
+
+  document.getElementById('detailModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // ─── Helpers ───
+  function computeEngagement(eng) {
+    if (!eng.views) return 0;
+    const viewScore = Math.min(eng.views / 10, 1) * 30;
+    const scrollScore = Math.min((eng.scroll_events || 0) / 20, 1) * 30;
+    const ctaScore = Math.min((eng.cta_clicks || 0) / 3, 1) * 25;
+    const timeScore = Math.min((eng.max_time_seconds || 0) / 300, 1) * 15;
+    return Math.round(viewScore + scrollScore + ctaScore + timeScore);
+  }
+
+  function formatTime(seconds) {
+    if (!seconds) return '0s';
+    if (seconds < 60) return seconds + 's';
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return m + 'm' + (s > 0 ? ' ' + s + 's' : '');
+  }
+
+  function formatCurrency(val) {
+    return new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0 }).format(val);
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return '—';
+    return new Date(dateStr).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' });
+  }
+
+  function timeAgo(dateStr) {
+    if (!dateStr) return 'never';
+    const diff = Date.now() - new Date(dateStr).getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'just now';
+    if (mins < 60) return mins + 'm ago';
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return hours + 'h ago';
+    const days = Math.floor(hours / 24);
+    return days + 'd ago';
+  }
+
+  function esc(str) {
+    const div = document.createElement('div');
+    div.textContent = str || '';
+    return div.innerHTML;
+  }
+
+  // ─── Start ───
+  init();
+})();
+</script>
+</body>
+</html>
